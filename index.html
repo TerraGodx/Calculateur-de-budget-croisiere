@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculateur de Budget Croisière — Cyrille au Large</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:     #0A1628;
+  --navy2:    #112038;
+  --navy3:    #1a2e50;
+  --gold:     #D4AF37;
+  --gold2:    #C9A030;
+  --gold-lt:  #F0D880;
+  --gold-pale:#FEFAE8;
+  --pearl:    #F8F5F0;
+  --pearl2:   #EDE8E0;
+  --pearl3:   #E2DDD5;
+  --teal:     #1B7FA8;
+  --teal-bg:  #E8F4FA;
+  --dark:     #1A1A2E;
+  --mid:      #4A5568;
+  --light:    #8A9BB5;
+  --white:    #ffffff;
+  --green:    #3B6D11;
+  --green-bg: #EAF3DE;
+  --red:      #C0392B;
+  --red-bg:   #FEF0EE;
+  --warn-bg:  #FFFBEC;
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --sans:  'DM Sans', system-ui, sans-serif;
+  --r:  12px;
+  --rs: 8px;
+  --sh: 0 2px 16px rgba(10,22,40,0.07);
+  --sh2: 0 6px 32px rgba(10,22,40,0.12);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--sans);
+  background: var(--pearl);
+  color: var(--dark);
+  min-height: 100vh;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* ── HEADER ─────────────────────────────────────── */
+.hdr {
+  background: var(--navy);
+  position: relative;
+  overflow: hidden;
+}
+.hdr-wave {
+  position: absolute; bottom: -1px; left: 0; right: 0;
+  height: 32px; overflow: hidden;
+}
+.hdr-wave svg { display: block; width: 100%; height: 32px; }
+.hdr-top { height: 4px; background: linear-gradient(90deg, var(--gold), rgba(212,175,55,0.2), transparent); }
+.hdr-inner {
+  max-width: 1100px; margin: 0 auto;
+  padding: 2rem 1.5rem 3rem;
+  display: flex; align-items: flex-start; gap: 1.25rem;
+}
+.hdr-anchor {
+  width: 52px; height: 52px; flex-shrink: 0;
+  background: rgba(212,175,55,0.12);
+  border: 1.5px solid rgba(212,175,55,0.35);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+}
+.hdr h1 {
+  font-family: var(--serif);
+  font-size: 2rem; font-weight: 500;
+  color: var(--white); line-height: 1.15;
+  letter-spacing: 0.01em;
+}
+.hdr h1 em { color: var(--gold-lt); font-style: italic; }
+.hdr p { font-size: 0.875rem; color: rgba(255,255,255,0.55); margin-top: 0.3rem; font-weight: 300; }
+
+/* ── LAYOUT ─────────────────────────────────────── */
+.wrap { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+/* VOYAGE INFO */
+.voyage-banner {
+  background: var(--white);
+  border-radius: var(--r);
+  padding: 1.25rem 1.5rem;
+  box-shadow: var(--sh);
+  margin-bottom: 1.5rem;
+  display: flex; flex-wrap: wrap; gap: 1rem;
+  align-items: flex-end;
+}
+.voyage-field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 130px; }
+.voyage-field label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--light); font-weight: 500; }
+.voyage-field input, .voyage-field select {
+  font-family: var(--sans); font-size: 0.875rem;
+  border: 1.5px solid var(--pearl2);
+  border-radius: var(--rs);
+  padding: 0.5rem 0.65rem;
+  background: var(--pearl);
+  color: var(--dark);
+  outline: none;
+  transition: border-color 0.15s;
+}
+.voyage-field input:focus, .voyage-field select:focus { border-color: var(--teal); background: var(--white); }
+
+/* KPI STRIP */
+.kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+@media (max-width: 600px) { .kpi-strip { grid-template-columns: repeat(2, 1fr); } }
+.kpi {
+  background: var(--navy);
+  border-radius: var(--r);
+  padding: 1.1rem 1.2rem;
+  position: relative; overflow: hidden;
+}
+.kpi::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--gold); }
+.kpi-lbl { font-size: 11px; color: rgba(255,255,255,0.5); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 4px; }
+.kpi-val {
+  font-family: var(--serif); font-size: 1.6rem; font-weight: 500;
+  color: var(--gold); line-height: 1;
+}
+.kpi-sub { font-size: 11px; color: rgba(255,255,255,0.35); margin-top: 4px; }
+.kpi.kpi-total .kpi-val { font-size: 1.9rem; }
+
+/* SECTIONS */
+.sections { display: flex; flex-direction: column; gap: 1.25rem; }
+
+.section {
+  background: var(--white);
+  border-radius: var(--r);
+  box-shadow: var(--sh);
+  overflow: hidden;
+}
+.sec-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1rem 1.25rem;
+  cursor: pointer;
+  border-bottom: 1px solid var(--pearl2);
+  user-select: none;
+  transition: background 0.15s;
+}
+.sec-head:hover { background: var(--pearl); }
+.sec-head-left { display: flex; align-items: center; gap: 0.75rem; }
+.sec-icon {
+  width: 36px; height: 36px;
+  border-radius: var(--rs);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; flex-shrink: 0;
+}
+.sec-title { font-family: var(--serif); font-size: 1.1rem; font-weight: 500; color: var(--navy); }
+.sec-subtitle { font-size: 0.78rem; color: var(--light); margin-top: 1px; }
+.sec-total { font-family: var(--serif); font-size: 1.15rem; font-weight: 500; color: var(--navy); }
+.sec-chevron { color: var(--light); font-size: 13px; transition: transform 0.25s; }
+.sec-head.open .sec-chevron { transform: rotate(180deg); }
+
+.sec-body { padding: 0 1.25rem 1.25rem; display: none; }
+.sec-body.open { display: block; }
+
+/* ROWS */
+.row-group { margin-bottom: 0.5rem; }
+.row-group-title {
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--light); font-weight: 500;
+  padding: 0.75rem 0 0.4rem;
+}
+
+.calc-row {
+  display: grid;
+  grid-template-columns: 1fr 90px 90px 110px 44px;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--pearl);
+}
+.calc-row:last-child { border-bottom: none; }
+.calc-row.header { border-bottom: 1.5px solid var(--pearl2); padding-bottom: 0.5rem; margin-bottom: 0.25rem; }
+.col-hdr { font-size: 10px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--light); font-weight: 500; }
+.col-hdr.right { text-align: right; }
+
+.row-label { display: flex; align-items: center; gap: 6px; }
+.row-ico { font-size: 14px; }
+.row-name { font-size: 0.875rem; color: var(--dark); }
+.row-name input {
+  font-family: var(--sans); font-size: 0.875rem;
+  border: 1px solid transparent;
+  border-radius: var(--rs);
+  padding: 3px 6px;
+  background: transparent;
+  color: var(--dark); width: 100%;
+  cursor: text;
+  transition: all 0.15s;
+}
+.row-name input:hover { background: var(--pearl); border-color: var(--pearl2); }
+.row-name input:focus { background: var(--white); border-color: var(--teal); outline: none; }
+
+.amt-input {
+  font-family: var(--sans); font-size: 0.875rem; font-weight: 500;
+  border: 1.5px solid var(--pearl2);
+  border-radius: var(--rs);
+  padding: 5px 8px; text-align: right;
+  background: var(--pearl); color: var(--dark);
+  width: 100%; outline: none;
+  transition: all 0.15s;
+}
+.amt-input:focus { border-color: var(--teal); background: var(--white); }
+.amt-input:not(:placeholder-shown) { background: var(--white); }
+.amt-input.has-value { border-color: var(--navy3); }
+
+.qty-input {
+  font-family: var(--sans); font-size: 0.875rem;
+  border: 1.5px solid var(--pearl2);
+  border-radius: var(--rs);
+  padding: 5px 8px; text-align: center;
+  background: var(--pearl); color: var(--dark);
+  width: 100%; outline: none;
+  transition: all 0.15s;
+}
+.qty-input:focus { border-color: var(--teal); background: var(--white); }
+
+.row-subtotal {
+  font-size: 0.875rem; font-weight: 500;
+  color: var(--navy); text-align: right;
+  padding-right: 4px;
+}
+.row-subtotal.zero { color: var(--light); font-weight: 400; }
+
+.row-del {
+  width: 32px; height: 32px;
+  border: none; background: transparent;
+  color: var(--pearl3); cursor: pointer;
+  border-radius: var(--rs);
+  font-size: 14px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+  flex-shrink: 0;
+}
+.row-del:hover { background: var(--red-bg); color: var(--red); }
+
+/* INCLUDED TOGGLE */
+.row-incl { opacity: 0.5; }
+.row-incl .amt-input { background: var(--green-bg); border-color: var(--green-bg); color: var(--green); }
+.incl-badge {
+  font-size: 10px; font-weight: 500; padding: 2px 6px;
+  background: var(--green-bg); color: var(--green);
+  border-radius: 20px; white-space: nowrap;
+}
+
+/* ADD ROW */
+.add-row-btn {
+  display: flex; align-items: center; gap: 6px;
+  font-family: var(--sans); font-size: 0.8rem;
+  color: var(--teal); background: none; border: none;
+  cursor: pointer; padding: 0.5rem 0; margin-top: 0.25rem;
+  transition: opacity 0.15s;
+}
+.add-row-btn:hover { opacity: 0.7; }
+.add-row-btn .plus {
+  width: 22px; height: 22px;
+  background: var(--teal-bg);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 500; color: var(--teal);
+}
+
+/* SECTION TOTALS */
+.sec-footer {
+  display: flex; justify-content: flex-end; align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 0 0;
+  border-top: 1.5px solid var(--pearl2);
+  margin-top: 0.5rem;
+}
+.sec-footer-lbl { font-size: 0.8rem; color: var(--mid); }
+.sec-footer-val { font-family: var(--serif); font-size: 1.2rem; font-weight: 500; color: var(--navy); }
+
+/* NOTES */
+.note-input {
+  width: 100%; font-family: var(--sans); font-size: 0.8rem;
+  border: 1px solid var(--pearl2); border-radius: var(--rs);
+  padding: 0.5rem 0.75rem; background: var(--pearl);
+  color: var(--mid); resize: vertical; min-height: 56px;
+  outline: none; margin-top: 0.75rem; transition: all 0.15s;
+}
+.note-input:focus { border-color: var(--teal); background: var(--white); }
+.note-input::placeholder { color: var(--pearl3); }
+
+/* RÉSUMÉ FINAL */
+.summary-card {
+  background: var(--navy);
+  border-radius: var(--r);
+  padding: 1.75rem;
+  box-shadow: var(--sh2);
+  margin-top: 1.5rem;
+  position: relative; overflow: hidden;
+}
+.summary-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--gold), var(--gold-lt), var(--gold));
+}
+.summary-title {
+  font-family: var(--serif); font-size: 1.25rem; font-weight: 500;
+  color: var(--white); margin-bottom: 1rem;
+}
+.summary-grid { display: flex; flex-direction: column; gap: 6px; margin-bottom: 1.25rem; }
+.summary-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 6px 10px; border-radius: var(--rs);
+  transition: background 0.15s;
+}
+.summary-row:hover { background: rgba(255,255,255,0.04); }
+.sum-sec { font-size: 0.875rem; color: rgba(255,255,255,0.65); display: flex; align-items: center; gap: 6px; }
+.sum-amt { font-size: 0.875rem; font-weight: 500; color: var(--white); }
+.sum-amt.zero { color: rgba(255,255,255,0.3); }
+.summary-divider { border: none; border-top: 1px solid rgba(255,255,255,0.1); margin: 0.75rem 0; }
+.summary-total-row {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 0.5rem 10px;
+}
+.sum-total-lbl { font-size: 0.875rem; color: rgba(255,255,255,0.6); }
+.sum-total-val {
+  font-family: var(--serif); font-size: 2rem; font-weight: 500;
+  color: var(--gold);
+}
+.sum-pppn {
+  text-align: right; font-size: 0.75rem; color: var(--light); margin-top: 2px;
+}
+
+/* ACTIONS */
+.actions {
+  display: flex; flex-wrap: wrap; gap: 0.75rem;
+  margin-top: 1.5rem; justify-content: center;
+}
+.btn {
+  font-family: var(--sans); font-size: 0.875rem; font-weight: 500;
+  padding: 0.65rem 1.4rem; border-radius: var(--rs);
+  border: 1.5px solid var(--pearl2);
+  background: var(--white); color: var(--dark);
+  cursor: pointer; transition: all 0.15s;
+  display: flex; align-items: center; gap: 0.4rem;
+}
+.btn:hover { background: var(--pearl); }
+.btn-gold { background: var(--gold); border-color: var(--gold); color: var(--navy); }
+.btn-gold:hover { background: var(--gold2); }
+.btn-navy { background: var(--navy); border-color: var(--navy); color: var(--white); }
+.btn-navy:hover { background: var(--navy2); }
+.btn-ghost { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.2); color: rgba(255,255,255,0.7); }
+.btn-ghost:hover { background: rgba(255,255,255,0.15); }
+
+/* PRINT */
+@media print {
+  body { background: white; }
+  .hdr-wave, .add-row-btn, .row-del, .actions, .btn-ghost { display: none !important; }
+  .section { box-shadow: none; border: 1px solid #ddd; }
+  .kpi { background: #0A1628 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* RESPONSIVE */
+@media (max-width: 640px) {
+  .calc-row { grid-template-columns: 1fr 80px 80px; }
+  .calc-row .qty-col, .calc-row .del-col { display: none; }
+  .hdr h1 { font-size: 1.5rem; }
+}
+
+/* TOOLTIP */
+.tooltip { position: relative; }
+.tooltip-txt {
+  display: none; position: absolute; bottom: 130%; left: 50%;
+  transform: translateX(-50%);
+  background: var(--navy); color: var(--white);
+  font-size: 11px; padding: 4px 8px; border-radius: 4px;
+  white-space: nowrap; z-index: 10; pointer-events: none;
+}
+.tooltip:hover .tooltip-txt { display: block; }
+
+/* SAVE indicator */
+.save-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--green); display: inline-block;
+  margin-right: 6px; opacity: 0; transition: opacity 0.3s;
+}
+.save-dot.show { opacity: 1; }
+
+/* INCLUS checkbox toggle */
+.incl-toggle {
+  width: 34px; height: 20px; background: var(--pearl2);
+  border-radius: 10px; cursor: pointer; position: relative;
+  border: none; transition: background 0.2s; flex-shrink: 0;
+}
+.incl-toggle::after {
+  content: ''; position: absolute;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--white); top: 3px; left: 3px;
+  transition: left 0.2s;
+}
+.incl-toggle.on { background: var(--green); }
+.incl-toggle.on::after { left: 17px; }
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-top"></div>
+  <div class="hdr-inner">
+    <div class="hdr-anchor">⚓</div>
+    <div>
+      <h1>Calculateur de Budget <em>Croisière</em></h1>
+      <p>Saisissez vos montants réels · Modifiable à tout moment · Sauvegarde automatique · Cyrille au Large</p>
+    </div>
+  </div>
+  <div class="hdr-wave">
+    <svg viewBox="0 0 1200 32" preserveAspectRatio="none" fill="var(--pearl)">
+      <path d="M0,16 C300,32 600,0 900,20 C1050,30 1150,10 1200,16 L1200,32 L0,32 Z"/>
+    </svg>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- VOYAGE INFO -->
+  <div class="voyage-banner" id="voyage-banner">
+    <div class="voyage-field">
+      <label>Compagnie</label>
+      <input type="text" id="v-compagnie" placeholder="ex : MSC Croisières" oninput="saveAll()">
+    </div>
+    <div class="voyage-field">
+      <label>Navire</label>
+      <input type="text" id="v-navire" placeholder="ex : MSC Seashore" oninput="saveAll()">
+    </div>
+    <div class="voyage-field">
+      <label>Destination</label>
+      <input type="text" id="v-dest" placeholder="ex : Méditerranée Ouest" oninput="saveAll()">
+    </div>
+    <div class="voyage-field" style="max-width:110px;">
+      <label>Départ</label>
+      <input type="date" id="v-depart" oninput="saveAll()">
+    </div>
+    <div class="voyage-field" style="max-width:110px;">
+      <label>Retour</label>
+      <input type="date" id="v-retour" oninput="saveAll()">
+    </div>
+    <div class="voyage-field" style="max-width:80px;">
+      <label>Personnes</label>
+      <input type="number" id="v-pax" min="1" max="20" value="2" oninput="updateNights(); saveAll()">
+    </div>
+  </div>
+
+  <!-- KPI STRIP -->
+  <div class="kpi-strip">
+    <div class="kpi kpi-total">
+      <div class="kpi-lbl">Budget total</div>
+      <div class="kpi-val" id="k-total">0 €</div>
+      <div class="kpi-sub" id="k-sub">—</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Par personne</div>
+      <div class="kpi-val" id="k-pp">0 €</div>
+      <div class="kpi-sub" id="k-nights">—</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Par pers. / nuit</div>
+      <div class="kpi-val" id="k-ppn">0 €</div>
+      <div class="kpi-sub">nuitée tout compris</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Reste à payer</div>
+      <div class="kpi-val" id="k-reste">0 €</div>
+      <div class="kpi-sub" id="k-paye-sub">acomptes déduits</div>
+    </div>
+  </div>
+
+  <!-- SECTIONS -->
+  <div class="sections" id="sections-container"></div>
+
+  <!-- RÉSUMÉ -->
+  <div class="summary-card" id="summary-card">
+    <div class="summary-title">📊 Récapitulatif du budget</div>
+    <div class="summary-grid" id="summary-grid"></div>
+    <hr class="summary-divider">
+    <div class="summary-total-row">
+      <span class="sum-total-lbl">Total général estimé</span>
+      <span class="sum-total-val" id="sum-total">0 €</span>
+    </div>
+    <div class="sum-pppn" id="sum-pppn"></div>
+
+    <div class="actions">
+      <button class="btn btn-ghost" onclick="window.print()">🖨️ Imprimer</button>
+      <button class="btn btn-ghost" onclick="exportCSV()">📥 Exporter CSV</button>
+      <button class="btn btn-ghost" onclick="resetAll()">↺ Réinitialiser</button>
+      <button class="btn btn-gold" onclick="window.open('https://lifecruisedestiny.com','_blank')">🌊 lifecruisedestiny.com</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ════════════════════════════════════════
+// DONNÉES INITIALES
+// ════════════════════════════════════════
+const INIT_SECTIONS = [
+  {
+    id: 'billet',
+    icon: '🎫', iconBg: '#E8F4FA', iconColor: '#1B7FA8',
+    title: 'Billet de Croisière',
+    subtitle: 'Réservation principale',
+    groups: [
+      { title: 'Billet et supplément', rows: [
+        { id:'r1',  icon:'🚢', label:'Billet croisière (prix total)',        qty:1, amt:0 },
+        { id:'r2',  icon:'🛏️', label:'Supplément cabine (upgrade, position)', qty:1, amt:0 },
+        { id:'r3',  icon:'👤', label:'Supplément solo (si applicable)',       qty:1, amt:0 },
+        { id:'r4',  icon:'🏷️', label:'Frais de réservation / agence',         qty:1, amt:0 },
+      ]},
+      { title: 'Acomptes versés (déduits du reste à payer)', rows: [
+        { id:'r5',  icon:'💳', label:'Acompte 1 déjà payé',  qty:1, amt:0, isPayment:true },
+        { id:'r6',  icon:'💳', label:'Acompte 2 déjà payé',  qty:1, amt:0, isPayment:true },
+      ]},
+    ]
+  },
+  {
+    id: 'transport',
+    icon: '✈️', iconBg: '#EAF3DE', iconColor: '#3B6D11',
+    title: 'Transport & Hébergement',
+    subtitle: 'Pour rejoindre le navire',
+    groups: [
+      { title: 'Vols et trains', rows: [
+        { id:'t1', icon:'✈️', label:'Vol aller (Paris → port)',     qty:2, amt:0 },
+        { id:'t2', icon:'✈️', label:'Vol retour (port → Paris)',    qty:2, amt:0 },
+        { id:'t3', icon:'🚆', label:'Train jusqu\'au port',         qty:2, amt:0 },
+      ]},
+      { title: 'Hébergement pré/post croisière', rows: [
+        { id:'t4', icon:'🏨', label:'Hôtel nuit avant embarquement',  qty:1, amt:0 },
+        { id:'t5', icon:'🏨', label:'Hôtel nuit après débarquement',  qty:1, amt:0 },
+        { id:'t6', icon:'🚌', label:'Transfert aéroport → port',      qty:2, amt:0 },
+        { id:'t7', icon:'🚌', label:'Transfert port → aéroport',      qty:2, amt:0 },
+        { id:'t8', icon:'🚗', label:'Parking aéroport ou gare',       qty:1, amt:0 },
+      ]},
+    ]
+  },
+  {
+    id: 'bord',
+    icon: '🍽️', iconBg: '#FFFBEC', iconColor: '#854F0B',
+    title: 'À Bord — Services Inclus & Packages',
+    subtitle: 'Boissons, Wi-Fi, pourboires, pass…',
+    groups: [
+      { title: 'Packages et abonnements', rows: [
+        { id:'b1', icon:'🍸', label:'Package boissons (alcool + softs)',    qty:2, amt:0 },
+        { id:'b2', icon:'🥤', label:'Package boissons softs uniquement',    qty:2, amt:0 },
+        { id:'b3', icon:'📶', label:'Package Wi-Fi (connexion internet)',    qty:2, amt:0 },
+        { id:'b4', icon:'🎉', label:'Fun Pass / Divertissements illimités',  qty:2, amt:0 },
+        { id:'b5', icon:'🍽️', label:'Package restaurants spéciaux',         qty:2, amt:0 },
+        { id:'b6', icon:'🏋️', label:'Package spa / bien-être',              qty:2, amt:0 },
+      ]},
+      { title: 'Pourboires et frais de service', rows: [
+        { id:'b7', icon:'🙏', label:'Service charges / Pourboires (total)',  qty:1, amt:0 },
+      ]},
+    ]
+  },
+  {
+    id: 'escales',
+    icon: '🗺️', iconBg: '#F8F5F0', iconColor: '#4A5568',
+    title: 'Escales & Excursions',
+    subtitle: 'Toutes les dépenses à terre',
+    groups: [
+      { title: 'Excursions officielles (compagnie)', rows: [
+        { id:'e1', icon:'🏛️', label:'Excursion escale 1 — (saisir nom)',      qty:2, amt:0 },
+        { id:'e2', icon:'🏛️', label:'Excursion escale 2 — (saisir nom)',      qty:2, amt:0 },
+        { id:'e3', icon:'🏛️', label:'Excursion escale 3 — (saisir nom)',      qty:2, amt:0 },
+      ]},
+      { title: 'Visites et transports en indépendant', rows: [
+        { id:'e4', icon:'🚕', label:'Taxi / Transport local',   qty:2, amt:0 },
+        { id:'e5', icon:'🎟️', label:'Entrées sites et musées',  qty:2, amt:0 },
+        { id:'e6', icon:'🍜', label:'Repas à terre (déjeuners)',qty:2, amt:0 },
+      ]},
+    ]
+  },
+  {
+    id: 'bord2',
+    icon: '🛍️', iconBg: '#EDE8E0', iconColor: '#1A1A2E',
+    title: 'Achats & Dépenses à Bord',
+    subtitle: 'Extras, souvenirs, soins…',
+    groups: [
+      { title: 'Spa et bien-être', rows: [
+        { id:'s1', icon:'💆', label:'Soin massage (1 séance)',      qty:2, amt:0 },
+        { id:'s2', icon:'💅', label:'Soins beauté / coiffeur',      qty:1, amt:0 },
+        { id:'s3', icon:'🧖', label:'Accès bain thermal / thalasso',qty:2, amt:0 },
+      ]},
+      { title: 'Restaurants spéciaux et bars', rows: [
+        { id:'s4', icon:'🥩', label:'Restaurant spécial 1 — (saisir nom)', qty:2, amt:0 },
+        { id:'s5', icon:'🍣', label:'Restaurant spécial 2 — (saisir nom)', qty:2, amt:0 },
+        { id:'s6', icon:'🍾', label:'Bouteilles / Consommations hors pack',  qty:1, amt:0 },
+      ]},
+      { title: 'Souvenirs et divers', rows: [
+        { id:'s7', icon:'📸', label:'Photos officielles du bord',     qty:1, amt:0 },
+        { id:'s8', icon:'🛍️', label:'Boutiques à bord (souvenirs)',   qty:1, amt:0 },
+        { id:'s9', icon:'🎰', label:'Casino / Activités payantes',    qty:1, amt:0 },
+      ]},
+    ]
+  },
+  {
+    id: 'assurance',
+    icon: '🛡️', iconBg: '#FEF0EE', iconColor: '#C0392B',
+    title: 'Assurance & Formalités',
+    subtitle: 'Protections et documents',
+    groups: [
+      { title: 'Assurances', rows: [
+        { id:'a1', icon:'🛡️', label:'Assurance voyage (annulation + rapatriement)', qty:1, amt:0 },
+        { id:'a2', icon:'🏥', label:'Assurance santé complémentaire à l\'étranger',  qty:1, amt:0 },
+      ]},
+      { title: 'Visas et documents', rows: [
+        { id:'a3', icon:'🛂', label:'ESTA (États-Unis) — 21 USD/pers.',  qty:2, amt:0 },
+        { id:'a4', icon:'🛂', label:'Visa / e-Visa (pays d\'escale)',     qty:2, amt:0 },
+        { id:'a5', icon:'💊', label:'Médicaments voyage (pharmacie)',     qty:1, amt:0 },
+        { id:'a6', icon:'🎒', label:'Équipement / valise neuve',          qty:1, amt:0 },
+      ]},
+    ]
+  },
+];
+
+// ════════════════════════════════════════
+// ÉTAT
+// ════════════════════════════════════════
+let STATE = { sections: [], voyage: {} };
+
+function deepCopy(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+function initState() {
+  STATE.sections = deepCopy(INIT_SECTIONS).map(sec => ({
+    ...sec,
+    open: sec.id === 'billet',
+    notes: '',
+    groups: sec.groups.map(g => ({
+      ...g,
+      rows: g.rows.map(r => ({ ...r, included: false }))
+    }))
+  }));
+}
+
+// ════════════════════════════════════════
+// RENDU
+// ════════════════════════════════════════
+function render() {
+  const container = document.getElementById('sections-container');
+  container.innerHTML = '';
+  STATE.sections.forEach(sec => {
+    container.appendChild(renderSection(sec));
+  });
+  updateKpis();
+  renderSummary();
+}
+
+function renderSection(sec) {
+  const div = document.createElement('div');
+  div.className = 'section';
+  div.id = 'sec-' + sec.id;
+
+  const headClass = 'sec-head' + (sec.open ? ' open' : '');
+  const secTotal = getSectionTotal(sec);
+
+  div.innerHTML = `
+    <div class="${headClass}" onclick="toggleSection('${sec.id}')">
+      <div class="sec-head-left">
+        <div class="sec-icon" style="background:${sec.iconBg}; font-size:18px;">${sec.icon}</div>
+        <div>
+          <div class="sec-title">${sec.title}</div>
+          <div class="sec-subtitle">${sec.subtitle}</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:0.75rem;">
+        <div class="sec-total">${secTotal > 0 ? fmt(secTotal) : '—'}</div>
+        <div class="sec-chevron">▼</div>
+      </div>
+    </div>
+    <div class="sec-body ${sec.open ? 'open' : ''}" id="body-${sec.id}">
+      ${renderGroups(sec)}
+      <div class="sec-footer">
+        <span class="sec-footer-lbl">Sous-total ${sec.title}</span>
+        <span class="sec-footer-val" id="ft-${sec.id}">${fmt(secTotal)}</span>
+      </div>
+      <textarea class="note-input" placeholder="Notes (compagnie, numéro de réservation, conditions…)" 
+        oninput="updateNote('${sec.id}', this.value)">${sec.notes || ''}</textarea>
+    </div>`;
+  return div;
+}
+
+function renderGroups(sec) {
+  let html = '';
+  sec.groups.forEach((grp, gi) => {
+    html += `<div class="row-group">
+      <div class="row-group-title">${grp.title}</div>
+      <div class="calc-row header">
+        <div class="col-hdr">Libellé (modifiable)</div>
+        <div class="col-hdr right">Prix unit.</div>
+        <div class="col-hdr right qty-col">Qté</div>
+        <div class="col-hdr right">Sous-total</div>
+        <div></div>
+      </div>`;
+    grp.rows.forEach((row, ri) => {
+      html += renderRow(sec.id, gi, ri, row);
+    });
+    html += `<button class="add-row-btn" onclick="addRow('${sec.id}', ${gi})">
+      <span class="plus">+</span> Ajouter une ligne
+    </button>`;
+    html += `</div>`;
+  });
+  return html;
+}
+
+function renderRow(secId, gi, ri, row) {
+  const sub = (row.amt || 0) * (row.qty || 1);
+  const isPayment = row.isPayment;
+  const inclClass = row.included ? ' row-incl' : '';
+  const payStyle = isPayment ? 'color:var(--green);font-style:italic;' : '';
+
+  return `<div class="calc-row${inclClass}" id="row-${row.id}">
+    <div class="row-label">
+      <span class="row-ico">${row.icon || '•'}</span>
+      <div class="row-name">
+        <input type="text" value="${escHtml(row.label)}" 
+          onchange="updateLabel('${secId}',${gi},${ri},this.value)"
+          placeholder="Libellé...">
+      </div>
+      ${row.included ? '<span class="incl-badge">inclus</span>' : ''}
+    </div>
+    <input class="amt-input ${row.amt ? 'has-value' : ''}" type="number" min="0" step="0.01"
+      value="${row.amt || ''}" placeholder="0"
+      style="${payStyle}"
+      oninput="updateAmt('${secId}',${gi},${ri},this.value)"
+      title="Montant unitaire en euros">
+    <input class="qty-input qty-col" type="number" min="1" step="1"
+      value="${row.qty || 1}"
+      oninput="updateQty('${secId}',${gi},${ri},this.value)"
+      title="Quantité / nombre de personnes">
+    <div class="row-subtotal ${sub === 0 ? 'zero' : ''}" id="sub-${row.id}" style="${payStyle}">
+      ${sub > 0 ? (isPayment ? '− ' + fmt(sub) : fmt(sub)) : '—'}
+    </div>
+    <button class="row-del tooltip" onclick="delRow('${secId}',${gi},${ri})" title="Supprimer">
+      ✕<span class="tooltip-txt">Supprimer la ligne</span>
+    </button>
+  </div>`;
+}
+
+function escHtml(s) { return (s||'').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+
+// ════════════════════════════════════════
+// CALCULS
+// ════════════════════════════════════════
+function getSectionTotal(sec) {
+  let total = 0;
+  sec.groups.forEach(g => {
+    g.rows.forEach(r => {
+      if (!r.included && !r.isPayment) total += (r.amt || 0) * (r.qty || 1);
+    });
+  });
+  return total;
+}
+
+function getTotalPayments(sec) {
+  let pay = 0;
+  sec.groups.forEach(g => {
+    g.rows.forEach(r => {
+      if (r.isPayment) pay += (r.amt || 0) * (r.qty || 1);
+    });
+  });
+  return pay;
+}
+
+function getGrandTotal() {
+  return STATE.sections.reduce((s, sec) => s + getSectionTotal(sec), 0);
+}
+
+function getTotalPaid() {
+  return STATE.sections.reduce((s, sec) => s + getTotalPayments(sec), 0);
+}
+
+function getNights() {
+  const d = document.getElementById('v-depart')?.value;
+  const r = document.getElementById('v-retour')?.value;
+  if (!d || !r) return 0;
+  const diff = (new Date(r) - new Date(d)) / 86400000;
+  return diff > 0 ? diff : 0;
+}
+
+function getPax() {
+  return parseInt(document.getElementById('v-pax')?.value) || 2;
+}
+
+function updateKpis() {
+  const total = getGrandTotal();
+  const paid  = getTotalPaid();
+  const pax   = getPax();
+  const nights = getNights();
+  const reste = Math.max(0, total - paid);
+
+  document.getElementById('k-total').textContent = fmt(total);
+  document.getElementById('k-sub').textContent   = paid > 0 ? `dont ${fmt(paid)} déjà payés` : 'aucun acompte saisi';
+  document.getElementById('k-pp').textContent    = fmt(pax > 0 ? total/pax : total);
+  document.getElementById('k-nights').textContent = nights > 0 ? `sur ${nights} nuits` : 'durée non renseignée';
+  document.getElementById('k-ppn').textContent   = (pax > 0 && nights > 0) ? fmt(total/pax/nights) : '—';
+  document.getElementById('k-reste').textContent = fmt(reste);
+  document.getElementById('k-paye-sub').textContent = paid > 0 ? `${fmt(paid)} versés` : 'aucun acompte';
+}
+
+function renderSummary() {
+  const total = getGrandTotal();
+  const pax   = getPax();
+  const nights = getNights();
+  let html = '';
+  STATE.sections.forEach(sec => {
+    const st = getSectionTotal(sec);
+    html += `<div class="summary-row">
+      <span class="sum-sec">${sec.icon} ${sec.title}</span>
+      <span class="sum-amt ${st === 0 ? 'zero' : ''}">${st > 0 ? fmt(st) : '—'}</span>
+    </div>`;
+  });
+  document.getElementById('summary-grid').innerHTML = html;
+  document.getElementById('sum-total').textContent = fmt(total);
+  let pppn = '';
+  if (pax > 0 && nights > 0) pppn = `soit ${fmt(total/pax)} par personne · ${fmt(total/pax/nights)} par pers./nuit sur ${nights} nuits`;
+  else if (pax > 0) pppn = `soit ${fmt(total/pax)} par personne (durée non renseignée)`;
+  document.getElementById('sum-pppn').textContent = pppn;
+}
+
+function fmt(n) {
+  if (isNaN(n) || n === 0) return '0 €';
+  return Math.round(n).toLocaleString('fr-FR') + ' €';
+}
+
+function updateNights() { updateKpis(); renderSummary(); }
+
+// ════════════════════════════════════════
+// MUTATIONS
+// ════════════════════════════════════════
+function toggleSection(secId) {
+  const sec = STATE.sections.find(s => s.id === secId);
+  if (!sec) return;
+  sec.open = !sec.open;
+  const head = document.querySelector(`#sec-${secId} .sec-head`);
+  const body = document.getElementById(`body-${secId}`);
+  if (head) head.classList.toggle('open', sec.open);
+  if (body) body.classList.toggle('open', sec.open);
+  saveAll();
+}
+
+function updateAmt(secId, gi, ri, val) {
+  const sec = STATE.sections.find(s => s.id === secId);
+  if (!sec) return;
+  const row = sec.groups[gi].rows[ri];
+  row.amt = parseFloat(val) || 0;
+  const sub = row.amt * (row.qty || 1);
+  const subEl = document.getElementById('sub-' + row.id);
+  if (subEl) {
+    subEl.textContent = sub > 0 ? (row.isPayment ? '− ' + fmt(sub) : fmt(sub)) : '—';
+    subEl.className = 'row-subtotal' + (sub === 0 ? ' zero' : '');
+  }
+  // Update section total in header
+  const stEl = document.getElementById('ft-' + secId);
+  const secTotal = getSectionTotal(sec);
+  if (stEl) stEl.textContent = fmt(secTotal);
+  const headTotal = document.querySelector(`#sec-${secId} .sec-total`);
+  if (headTotal) headTotal.textContent = secTotal > 0 ? fmt(secTotal) : '—';
+  updateKpis(); renderSummary(); saveAll();
+}
+
+function updateQty(secId, gi, ri, val) {
+  const sec = STATE.sections.find(s => s.id === secId);
+  if (!sec) return;
+  const row = sec.groups[gi].rows[ri];
+  row.qty = parseInt(val) || 1;
+  updateAmt(secId, gi, ri, row.amt);
+}
+
+function updateLabel(secId, gi, ri, val) {
+  const sec = STATE.sections.find(s => s.id === secId);
+  if (!sec) return;
+  sec.groups[gi].rows[ri].label = val;
+  saveAll();
+}
+
+function updateNote(secId, val) {
+  const sec = STATE.sections.find(s => s.id === secId);
+  if (sec) { sec.notes = val; saveAll(); }
+}
+
+function addRow(secId, gi) {
+  const sec = STATE.sections.find(s => s.id === secId);
+  if (!sec) return;
+  const newId = 'custom_' + Date.now();
+  sec.groups[gi].rows.push({ id: newId, icon: '•', label: 'Nouvelle ligne', qty: 1, amt: 0, included: false });
+  renderSection_update(sec);
+  saveAll();
+}
+
+function delRow(secId, gi, ri) {
+  const sec = STATE.sections.find(s => s.id === secId);
+  if (!sec) return;
+  if (sec.groups[gi].rows.length <= 1) return;
+  sec.groups[gi].rows.splice(ri, 1);
+  renderSection_update(sec);
+  saveAll();
+}
+
+function renderSection_update(sec) {
+  const el = document.getElementById('sec-' + sec.id);
+  if (!el) return;
+  const newEl = renderSection(sec);
+  el.replaceWith(newEl);
+  updateKpis(); renderSummary();
+}
+
+// ════════════════════════════════════════
+// SAVE / LOAD
+// ════════════════════════════════════════
+function saveAll() {
+  try {
+    const voyage = {
+      compagnie: document.getElementById('v-compagnie')?.value || '',
+      navire:    document.getElementById('v-navire')?.value || '',
+      dest:      document.getElementById('v-dest')?.value || '',
+      depart:    document.getElementById('v-depart')?.value || '',
+      retour:    document.getElementById('v-retour')?.value || '',
+      pax:       document.getElementById('v-pax')?.value || '2',
+    };
+    localStorage.setItem('croisiere_budget', JSON.stringify({ sections: STATE.sections, voyage }));
+    showSaved();
+  } catch(e) {}
+}
+
+function loadAll() {
+  try {
+    const raw = localStorage.getItem('croisiere_budget');
+    if (!raw) return false;
+    const data = JSON.parse(raw);
+    if (data.sections) STATE.sections = data.sections;
+    if (data.voyage) {
+      setTimeout(() => {
+        ['compagnie','navire','dest','depart','retour','pax'].forEach(k => {
+          const el = document.getElementById('v-' + k);
+          if (el && data.voyage[k]) el.value = data.voyage[k];
+        });
+      }, 0);
+    }
+    return true;
+  } catch(e) { return false; }
+}
+
+let savedTimer;
+function showSaved() {
+  clearTimeout(savedTimer);
+  // Subtle title update
+  savedTimer = setTimeout(() => {}, 1500);
+}
+
+function resetAll() {
+  if (!confirm('Réinitialiser toutes les données ? Cette action est irréversible.')) return;
+  localStorage.removeItem('croisiere_budget');
+  initState();
+  ['compagnie','navire','dest','depart','retour'].forEach(k => {
+    const el = document.getElementById('v-' + k);
+    if (el) el.value = '';
+  });
+  const paxEl = document.getElementById('v-pax');
+  if (paxEl) paxEl.value = '2';
+  render();
+}
+
+// ════════════════════════════════════════
+// EXPORT CSV
+// ════════════════════════════════════════
+function exportCSV() {
+  const v_comp = document.getElementById('v-compagnie')?.value || '';
+  const v_nav  = document.getElementById('v-navire')?.value || '';
+  let csv = 'Calculateur Budget Croisiere - Cyrille au Large\n';
+  csv += `Compagnie;${v_comp}\nNavire;${v_nav}\n\n`;
+  csv += 'Section;Groupe;Libellé;Prix unitaire;Quantité;Sous-total\n';
+  STATE.sections.forEach(sec => {
+    sec.groups.forEach(g => {
+      g.rows.forEach(r => {
+        const sub = (r.amt||0) * (r.qty||1);
+        csv += `"${sec.title}";"${g.title}";"${r.label}";${r.amt||0};${r.qty||1};${sub}\n`;
+      });
+    });
+  });
+  csv += `\nTOTAL;;;; ;${getGrandTotal()}\n`;
+  const blob = new Blob(['\uFEFF'+csv], { type:'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'budget-croisiere.csv';
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+
+// ════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════
+initState();
+const loaded = loadAll();
+render();
+
+// Écouter les champs voyage pour recalculer les KPIs
+['v-depart','v-retour','v-pax'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('input', () => { updateKpis(); renderSummary(); saveAll(); });
+});
+['v-compagnie','v-navire','v-dest'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('input', saveAll);
+});
+</script>
+</body>
+</html>
